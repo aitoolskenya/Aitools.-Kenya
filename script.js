@@ -1,25 +1,19 @@
-const search = document.querySelector('#search');
-const cards = [...document.querySelectorAll('.tool-card')];
-const filters = [...document.querySelectorAll('.filter')];
-const count = document.querySelector('#count');
-const empty = document.querySelector('#empty');
-let category = 'All';
-function update(){
-  const q = search.value.trim().toLowerCase();
-  let visible = 0;
-  cards.forEach(card=>{
-    const matchCategory = category === 'All' || card.dataset.category === category;
-    const matchText = (card.dataset.search + ' ' + card.innerText).toLowerCase().includes(q);
-    const show = matchCategory && matchText;
-    card.hidden = !show;
-    if(show) visible++;
-  });
-  count.textContent = `${visible} ${visible === 1 ? 'tool' : 'tools'}`;
-  empty.hidden = visible !== 0;
+const tools = [["ChatGPT", "Writing & Research", "AI assistant for brainstorming, explanations, drafting and everyday questions.", "Free plan available", "https://chatgpt.com/"], ["Google Gemini", "Writing & Research", "Google's AI assistant for writing, learning, planning and research help.", "Free access available", "https://gemini.google.com/"], ["Claude", "Writing & Research", "AI assistant useful for writing, analysis, summarising and coding help.", "Free plan available", "https://claude.ai/"], ["Perplexity", "Writing & Research", "AI-powered search that helps explore topics and find cited sources.", "Free plan available", "https://www.perplexity.ai/"], ["Microsoft Copilot", "Writing & Research", "AI assistant for questions, writing, ideas and web-connected help.", "Free access available", "https://copilot.microsoft.com/"], ["Grammarly", "Writing & Research", "Writing assistant for grammar, clarity and tone suggestions.", "Free plan available", "https://www.grammarly.com/"], ["QuillBot", "Writing & Research", "Paraphrasing and writing tools for improving drafts and readability.", "Free plan with limits", "https://quillbot.com/"], ["DeepL", "Writing & Research", "Translation and writing assistance for many languages.", "Free plan with limits", "https://www.deepl.com/"], ["Canva", "Design & Images", "Design platform with AI features for presentations, graphics and social posts.", "Free plan; some AI features limited", "https://www.canva.com/"], ["Adobe Express", "Design & Images", "Create social graphics, flyers and short videos with design and AI features.", "Free plan; premium features", "https://www.adobe.com/express/"], ["Microsoft Designer", "Design & Images", "Create designs and images from prompts using Microsoft's design tools.", "Free access may have limits", "https://designer.microsoft.com/"], ["Leonardo AI", "Design & Images", "Generate and edit images for concepts, artwork and creative projects.", "Free plan with limits", "https://leonardo.ai/"], ["remove.bg", "Design & Images", "Remove image backgrounds quickly for product photos and graphics.", "Free previews; downloads may be limited", "https://www.remove.bg/"], ["CapCut", "Video & Audio", "Video editor with AI-assisted captions, effects and creator tools.", "Free plan; features vary", "https://www.capcut.com/"], ["Descript", "Video & Audio", "Edit audio and video by editing text, with transcription and creator tools.", "Free plan with limits", "https://www.descript.com/"], ["ElevenLabs", "Video & Audio", "AI voice generation and audio tools for narration and creative projects.", "Free plan with limits", "https://elevenlabs.io/"], ["Runway", "Video & Audio", "AI video generation and editing tools for creative workflows.", "Free credits/limited access", "https://runwayml.com/"], ["Notion", "Productivity", "Workspace for notes, projects, documents and team knowledge.", "Free plan; AI features may be limited", "https://www.notion.com/"], ["Trello", "Productivity", "Visual boards to organise tasks, projects and content calendars.", "Free plan available", "https://trello.com/"], ["Zapier", "Productivity", "Connect apps and automate repetitive workflows without coding.", "Free plan with task limits", "https://zapier.com/"]];
+const categories = ["All","Writing & Research","Design & Images","Video & Audio","Productivity"];
+let active = "All";
+const grid = document.getElementById("tool-grid");
+const search = document.getElementById("search");
+const filters = document.getElementById("filters");
+function renderFilters() {
+  filters.innerHTML = categories.map(c => `<button class="filter ${c===active?'active':''}" data-category="${c}">${c}</button>`).join("");
+  filters.querySelectorAll("button").forEach(b => b.addEventListener("click",()=>{active=b.dataset.category;renderFilters();renderTools();}));
 }
-search.addEventListener('input', update);
-filters.forEach(button=>button.addEventListener('click',()=>{
-  category = button.dataset.category;
-  filters.forEach(b=>b.classList.toggle('active', b===button));
-  update();
-}));
+function renderTools() {
+  const q=search.value.trim().toLowerCase();
+  const shown=tools.filter(t=>(active==="All"||t[1]===active)&&t.slice(0,4).join(" ").toLowerCase().includes(q));
+  grid.innerHTML=shown.map(t=>`<article class="tool-card"><div class="category">${t[1]}</div><h3>${t[0]}</h3><p>${t[2]}</p><div class="pricing">${t[3]}</div><a href="${t[4]}" target="_blank" rel="noopener noreferrer">Visit official website ↗</a></article>`).join("");
+  document.getElementById("empty").hidden=shown.length!==0;
+}
+search.addEventListener("input",renderTools);
+document.getElementById("year").textContent=new Date().getFullYear();
+renderFilters();renderTools();
